@@ -1,0 +1,32 @@
+name: Publish due reels
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+    inputs:
+      dryrun_id:
+        description: "Reel ID to test without publishing (e.g. G6). Leave empty for a normal run."
+        required: false
+concurrency: { group: publish, cancel-in-progress: false }
+permissions: { contents: write }
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install requests
+      - name: Run
+        env:
+          IG_TOKEN: ${{ secrets.IG_TOKEN }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          TG_BOT_TOKEN: ${{ secrets.TG_BOT_TOKEN }}
+          TG_CHAT_ID: ${{ secrets.TG_CHAT_ID }}
+        run: |
+          if [ -n "${{ github.event.inputs.dryrun_id }}" ]; then python publish.py dryrun "${{ github.event.inputs.dryrun_id }}"; else python publish.py; fi
+      - name: Save state
+        if: ${{ github.event.inputs.dryrun_id == '' }}
+        run: |
+          git config user.name "reel-bot"; git config user.email "reel-bot@users.noreply.github.com"
+          git add -A schedule.json videos || true
+          git diff --cached --quiet || (git commit -m "Reel posted / state update" && git push)
