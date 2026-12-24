@@ -35,7 +35,17 @@ def prepare(it):
     else: raise RuntimeError(f"processing failed 3 times: {st}")
     return cid
 
+def already_posted(it):
+    """Safety: if a reel with the same caption opening is already on the page (posted by the backup), don't post twice."""
+    head = open(it["caption_file"], encoding="utf-8").read().strip()[:60]
+    r = requests.get(f"{G}/{IG}/media", params={"fields": "id,caption,permalink", "limit": 25, "access_token": TOKEN}, timeout=60).json()
+    for m in r.get("data", []):
+        if (m.get("caption") or "").strip()[:60] == head: return m["id"], m.get("permalink", "")
+    return None
+
 def publish_now(it, cid):
+    dup = already_posted(it)
+    if dup: log(f"{it['id']}: already on the page, not posting again"); return dup
     r = requests.post(f"{G}/{IG}/media_publish", data={"creation_id": cid, "access_token": TOKEN}, timeout=120).json()
     if "id" not in r: raise RuntimeError(f"publish: {r}")
     link = requests.get(f"{G}/{r['id']}", params={"fields": "permalink", "access_token": TOKEN}, timeout=60).json().get("permalink", "")
