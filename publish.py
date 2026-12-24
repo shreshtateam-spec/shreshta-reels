@@ -15,7 +15,8 @@ def tg(text):
         try: requests.post(f"https://api.telegram.org/bot{b}/sendMessage", data={"chat_id": c, "text": text}, timeout=30)
         except Exception: pass
 
-def publish(it, dry=False):
+def prepare(it):
+    """Create the Instagram container and wait until processing is FINISHED. Returns container id."""
     url = f"https://raw.githubusercontent.com/{REPO}/main/{it['video']}"
     cap = open(it["caption_file"], encoding="utf-8").read().strip()
     p = {"media_type": "REELS", "video_url": url, "caption": cap, "share_to_feed": "true", "access_token": TOKEN,
@@ -32,25 +33,36 @@ def publish(it, dry=False):
         if st.get("status_code") == "FINISHED": break
         log(f"{it['id']}: processing failed: {st}"); time.sleep(30)
     else: raise RuntimeError(f"processing failed 3 times: {st}")
-    if dry: log(f"{it['id']}: DRY RUN OK (processed, NOT published)"); return None, None
+    return cid
+
+def publish_now(it, cid):
     r = requests.post(f"{G}/{IG}/media_publish", data={"creation_id": cid, "access_token": TOKEN}, timeout=120).json()
     if "id" not in r: raise RuntimeError(f"publish: {r}")
     link = requests.get(f"{G}/{r['id']}", params={"fields": "permalink", "access_token": TOKEN}, timeout=60).json().get("permalink", "")
     return r["id"], link
 
+LEAD_MIN = 150   # a run that starts up to 2.5 h before a reel's time waits and posts it at the exact minute
+PREP_MIN = 12    # container is prepared this many minutes before the exact time
+
 def main():
     mode = sys.argv[1] if len(sys.argv) > 1 else "run"
     s = json.load(open("schedule.json", encoding="utf-8"))
     if mode == "dryrun":
-        publish(next(i for i in s["items"] if i["id"] == sys.argv[2]), dry=True); return
+        prepare(next(i for i in s["items"] if i["id"] == sys.argv[2])); log("DRY RUN OK (processed, NOT published)"); return
     for it in sorted(s["items"], key=lambda i: i["when"]):
         if it["status"] != "scheduled": continue
         due = dt.datetime.strptime(it["when"], "%Y-%m-%d %H:%M").replace(tzinfo=IST)
-        if due > now(): break
-        if (now() - due).total_seconds() > MAX_LATE_H * 3600:
+        wait = (due - now()).total_seconds()
+        if wait > LEAD_MIN * 60: log(f"next: {it['id']} at {it['when']} (not yet)"); break
+        if -wait > MAX_LATE_H * 3600:
             it["status"] = "missed"; log(f"{it['id']}: missed"); tg(f"⚠️ Missed: {it['title']}"); continue
         try:
-            mid, link = publish(it)
+            if wait > PREP_MIN * 60:
+                log(f"{it['id']}: waiting until {PREP_MIN} min before {it['when']}"); time.sleep(wait - PREP_MIN * 60)
+            cid = prepare(it)
+            rest = (due - now()).total_seconds()
+            if rest > 0: log(f"{it['id']}: ready, waiting {int(rest)} s for exact time"); time.sleep(rest)
+            mid, link = publish_now(it, cid)
             it.update(status="posted", posted_at=now().isoformat(), media_id=mid, permalink=link)
             log(f"{it['id']}: POSTED {link}")
             tg(f"✅ @shreshtaofficial posted: {it['title']}\n{link}\nCollab invite sent to @caramharsha – please accept.")
