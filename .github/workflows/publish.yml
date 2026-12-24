@@ -29,4 +29,4 @@ jobs:
         run: |
           git config user.name "reel-bot"; git config user.email "reel-bot@users.noreply.github.com"
           git add -A schedule.json videos || true
-          git diff --cached --quiet || (git commit -m "Reel posted / state update" && git push)
+          git diff --cached --quiet || (git commit -m "Reel posted / state update" && (git push || (git pull --rebase -X theirs origin main && git push)))
