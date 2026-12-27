@@ -136,10 +136,9 @@
         "caramharsha"
       ],
       "duration_ms": 116700,
-      "status": "posted",
-      "posted_at": "2026-12-27T19:30:13.192953+05:30",
-      "media_id": "18146640058717144",
-      "permalink": "https://www.instagram.com/reel/DhdEg9AOJsd/"
+      "status": "scheduled",
+      "attempts": 1,
+      "last_error": "processing failed 3 times: {'id': '17975118270078292', 'status': 'Error: Media upload has failed with error code 2207076', 'status_code': 'ERROR'}"
     },
     {
       "id": "DT4",
