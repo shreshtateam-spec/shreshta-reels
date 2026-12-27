@@ -136,9 +136,9 @@
         "caramharsha"
       ],
       "duration_ms": 116700,
-      "status": "scheduled",
-      "attempts": 2,
-      "last_error": "processing failed 3 times: {'id': '17975119152078292', 'status': 'Error: Media upload has failed with error code 2207076', 'status_code': 'ERROR'}"
+      "status": "failed",
+      "attempts": 3,
+      "last_error": "processing failed 3 times: {'id': '17975126343078292', 'status': 'Error: Media upload has failed with error code 2207076', 'status_code': 'ERROR'}"
     },
     {
       "id": "DT4",
