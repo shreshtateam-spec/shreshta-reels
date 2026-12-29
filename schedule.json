@@ -198,9 +198,11 @@
         "caramharsha"
       ],
       "duration_ms": 131434,
-      "status": "scheduled",
+      "status": "posted",
       "attempts": 1,
-      "last_error": "processing failed 3 times: {'id': '17975665188078292', 'status': 'Error: Media upload has failed with error code 2207076', 'status_code': 'ERROR'}"
+      "last_error": "processing failed 3 times: {'id': '17975665188078292', 'status': 'Error: Media upload has failed with error code 2207076', 'status_code': 'ERROR'}",
+      "media_id": "18110173166199538",
+      "permalink": "https://www.instagram.com/reel/DhiOGNwhU-S/"
     },
     {
       "id": "DT6",
