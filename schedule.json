@@ -230,7 +230,9 @@
         "caramharsha"
       ],
       "duration_ms": 142367,
-      "status": "scheduled"
+      "status": "scheduled",
+      "attempts": 1,
+      "last_error": "processing failed 3 times: {'id': '17975922258078292', 'status': 'Error: Media upload has failed with error code 2207076', 'status_code': 'ERROR'}"
     }
   ]
 }
