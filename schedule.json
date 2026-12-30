@@ -215,8 +215,8 @@
       ],
       "duration_ms": 170034,
       "status": "scheduled",
-      "attempts": 1,
-      "last_error": "processing failed 3 times: {'id': '17975849643078292', 'status': 'Error: Media upload has failed with error code 2207076', 'status_code': 'ERROR'}"
+      "attempts": 2,
+      "last_error": "processing failed 3 times: {'id': '17975853807078292', 'status': 'Error: Media upload has failed with error code 2207076', 'status_code': 'ERROR'}"
     },
     {
       "id": "DT7",
